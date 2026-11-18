@@ -9,8 +9,11 @@ slots `manifest.json` contributes to. The bundle runs in a sandboxed worker in t
 browser and renders through the host's components; it reaches the platform only
 through `useNullplatform()`, and only the calls `permissions` declares. There is
 no worker process and no agent. `describe.ts` is what `np package publish` reads:
-`defineUIBundle` from `@nullplatform/plugin/ui` prints the package and one
-`ui_bundle` component, both from `manifest.json`. The bundle never imports it.
+`defineUIBundle` from `@nullplatform/plugin/ui` prints the package and its `ui`
+component, both from `manifest.json`: publish uploads `dist/plugin.js`, the UI
+plugin API registers it in Packages as a generic `blob` artifact (the validated
+manifest in the revision's `config`), and the package revision pins that artifact.
+Publish the plugin alone, in a package of its own. The bundle never imports it.
 
 ## File map
 
@@ -45,6 +48,6 @@ mise.toml             describe · test · typecheck · build · dev · certs
   `manifest.json`'s `name`, `id` (the slug) and `description`: edit them there.
 - **Publish never installs.** `np package install --nrn …` installs a revision at an
   NRN as any package is installed: an installation of central Packages
-  (`/package_installations`), shown at that NRN and below. `--meta '{…}'` is the
-  widget's config there (what the widget gets at mount), replaced whole; never a
-  secret. Where to show a contribution beyond its NRN is the manifest's `when`.
+  (`/package_installations`), shown at that NRN and below. `--meta '{"ui":{…}}'`
+  is the widget's config there (`meta.ui`, what the widget gets at mount),
+  replaced whole; never a secret. Where to show a contribution beyond its NRN is the manifest's `when`.

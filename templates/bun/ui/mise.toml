@@ -9,7 +9,8 @@ run = "bun install"
 sources = ["package.json", "bun.lock"]
 
 # What np package publish reads: the package and its one component, the bundle
-# (a ui_bundle), described from manifest.json by describe.ts. No build needed.
+# (uploaded as a ui_bundle, pinned as the blob artifact the UI plugin API registers
+# for it), described from manifest.json by describe.ts. No build needed.
 [tasks.describe]
 description = "Print the package manifest (what np package publish sends)"
 depends = ["install"]
