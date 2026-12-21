@@ -6,7 +6,8 @@ Rules for AI assistants and new contributors working in this package.
 
 A nullplatform **package**: the dependency service `{{ .Slug }}` and its
 `connect` link, defined with `defineService` from
-`@nullplatform/plugin/service`, with one handler function per action. Nothing
+`@nullplatform/plugin/service`, with one handler function per action, and the
+components the platform creates around it (`src/installed.ts`). Nothing
 runs on import: `src/index.ts` is `await main(service)` — `--describe` prints
 the manifest, a document in `NP_ACTION_CONTEXT` is answered once, otherwise it
 serves the agent's gRPC protocol until SIGTERM. `src/local.ts` is the same
@@ -16,7 +17,9 @@ with in-memory ports. `Dockerfile` compiles `src/index.ts` to one binary.
 
 ```
 src/schema.ts       the service and link specifications (attributes, console form), handler input types
-src/service.ts      defineService({ package, specification, actions, links: { connect } })
+src/service.ts      defineService({ package, specification, agent, components, actions, links: { connect } })
+src/installed.ts    component(...): the settings form (publish), a place's settings and channel (phase configure)
+src/place.ts        valuesOf(component, input, context): the settings of the place a service is in
 src/plans.ts        each action's title, description and plan
 src/dependency.ts   create / update / delete of the service
 src/connect.ts      create / update / delete of the link
@@ -30,6 +33,21 @@ mise.toml           describe · test · typecheck · build · local · dev · bu
 
 ## Rules
 
+- **Each command creates its part.** `np package publish` creates what every
+  installation shares (the service, its link, the settings form); `install`
+  makes it available at an NRN; `configure` creates what is of one place, an
+  NRN and its dimensions (components with `phase: "configure"`: its settings
+  from `--set settings.<key>=<value>`, its channel from
+  `--set channel.selector.<tag>=<value>`). `${dimensions}` and `${values…}`
+  are only known on configure. A component's `name` is unique in the package.
+  Anything the platform does not create (a bucket, a namespace in a cluster)
+  is a task in `mise.toml` named by a hook:
+  `hooks: { afterInstall: [task("<name>")] }`, with `task` from
+  `@nullplatform/plugin`.
+- **A handler reads its place's settings, it is not told them.**
+  `valuesOf("settings", input, context)` finds the nearest place that covers
+  the service, by NRN and then by dimensions. A place that gave none answers
+  `{}`: keep a default in the handler.
 - **Specifications are the API's bodies, as written.** `specification` is what
   `POST /service_specification` takes and each link's `specification` what
   `POST /link_specification` takes (`selectors`, `attributes`,

@@ -11,16 +11,25 @@
  */
 
 import type { Context } from "@nullplatform/plugin";
+import { valuesOf } from "./place";
 import type { ServiceInput, ServiceResults } from "./schema";
+
+/** The settings of a place: the form in installed.ts. */
+interface Settings {
+  domain: string;
+}
 
 /** Provision the dependency and report where it listens. */
 export async function create(input: ServiceInput<"create">, context: Context): Promise<ServiceResults<"create">> {
   const size = input.parameters.size;
+  // What `np package configure --set settings.domain=<value>` gave the place the service is in; nothing when it gave none.
+  const settings = await context.trace.step("read-settings", () => valuesOf<Settings>("settings", input, context));
+  const domain = settings.domain ?? "{{ .Slug }}.internal";
   const endpoint = await context.trace.step("provision", async (step) => {
     // Replace: create the real thing — a database, a cache, a queue — sized by
     // `size`, and return the address applications will use. input.service is
     // the service entity the platform sent (id, slug, dimensions…).
-    const at = `${input.service.id}.{{ .Slug }}.internal`;
+    const at = `${input.service.id}.${domain}`;
     step.explain({ what: `A ${size} {{ .Name }} answers at ${at}.`, why: "Applications that link the service connect there." });
     step.output("endpoint", { endpoint: at, size });
     return at;
