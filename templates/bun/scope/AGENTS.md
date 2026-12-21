@@ -4,9 +4,10 @@ Rules for AI assistants and new contributors working in this package.
 
 ## What this is
 
-A nullplatform **package**: the scope `{{ .Slug }}` (a deployment target) and
-its scope type, defined with `defineScope` from `@nullplatform/plugin/scope`,
-with one handler function per action. Nothing runs on import: `src/index.ts` is
+A nullplatform **package**: the scope `{{ .Slug }}` (a deployment target),
+defined with `defineScope` from `@nullplatform/plugin/scope`, with one handler
+function per action, and the components the platform creates around it
+(`src/installed.ts`). Nothing runs on import: `src/index.ts` is
 `await main(scope)` — `--describe` prints the manifest, a document in
 `NP_ACTION_CONTEXT` is answered once, otherwise it serves the agent's gRPC
 protocol until SIGTERM. `src/local.ts` is the same with in-memory ports.
@@ -16,7 +17,8 @@ protocol until SIGTERM. `src/local.ts` is the same with in-memory ports.
 
 ```
 src/schema.ts       the specification: selectors, attributes schema, console form (uiSchema), handler input types
-src/scope.ts        defineScope({ package, specification, assetType, scopeType, actions })
+src/scope.ts        defineScope({ package, specification, assetType, agent, components, actions })
+src/installed.ts    component(...): the scope type (phase install), a place's channel (phase configure)
 src/plans.ts        each action's title, description and plan (stages + steps)
 src/target.ts       create-scope / delete-scope
 src/deployment.ts   start-initial / start-blue-green / switch-traffic / finalize-blue-green / rollback-deployment / delete-deployment
@@ -31,6 +33,19 @@ mise.toml           describe · test · typecheck · build · local · dev · bu
 
 ## Rules
 
+- **Each command creates its part.** `np package publish` creates what every
+  installation shares (the specification and its actions); `install` what is
+  of one NRN (the scope type: a component with `phase: "install"`);
+  `configure` what is of one place, an NRN and its dimensions (the channel:
+  `phase: "configure"`, its selector from `--set channel.selector.<tag>=<value>`).
+  `${dimensions}` and `${values…}` are only known on configure. A component's
+  `name` is unique in the package. Anything the platform does not create (a
+  bucket, a namespace in a cluster) is a task in `mise.toml` named by a hook:
+  `hooks: { afterInstall: [task("<name>")] }`, with `task` from
+  `@nullplatform/plugin`.
+- **The scope type is a component, not `scopeType`.** In SDK 0.6.0
+  `defineScope({ scopeType })` names the scope type as the specification, and
+  publish refuses two components with one name.
 - **The specification is the API's body, as written.** `specification` is what
   `POST /service_specification` takes (`selectors`, `attributes`, …), in the
   API's own snake_case; nothing converts it. The package (name, version,
