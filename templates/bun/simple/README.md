@@ -37,18 +37,25 @@ curl -X POST https://api.nullplatform.com/controlplane/agent_command \
   -H "Authorization: Bearer $NP_TOKEN" -H 'content-type: application/json' \
   -d '{"nrn":"organization=…","selector":{"package":"{{ .Slug }}"},
        "command":{"type":"package-exec","data":{"package":"{{ .Slug }}",
-         "environment":{"NP_ACTION_CONTEXT":"{\"action\":\"hello\",\"name\":\"Ada\"}"}}}}'
+         "environment":{"NP_ACTION_CONTEXT":"{\"notification\":{\"action\":\"hello\",\"name\":\"Ada\"}}"}}}}'
 ```
 
-## Run and publish
+The document goes inside `notification`: the platform adds the package to it
+there, and `execute()` hands over what `notification` wraps.
+
+## Publish, install, run
 
 ```bash
 export NP_API_KEY=...
-np package run                                       # a real agent on this machine, tagged local:<you>, spawns the worker image
-np package publish --nrn organization=…:account=…   # build + push the image, register the package
+export NRN=organization=…:account=…:namespace=…
+
+np package publish --nrn $NRN               # once per version: build + push the image, register the package
+np package install {{ .Slug }} --nrn $NRN   # once per NRN: makes it available there and below
+np package run                              # a real agent on this machine, tagged package:{{ .Slug }} and local:<you>, spawns the worker image
 ```
 
 Cutting a GitHub Release runs `.github/workflows/release.yml`, which publishes
-from CI (secret `NULLPLATFORM_API_KEY`, variable `NP_NRN`).
+the version from CI (secret `NULLPLATFORM_API_KEY`, variable `NP_NRN`). A
+release moves no installation: `np package install {{ .Slug }} --nrn $NRN --version <v>` does.
 
 New to the code? Read `AGENTS.md`.
