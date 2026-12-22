@@ -28,7 +28,7 @@ protocol until SIGTERM. `src/local.ts` is the same with in-memory ports.
 
 ```
 src/schema.ts       the specification: selectors, attributes schema, console form (uiSchema), handler input types
-src/scope.ts        defineScope({ package, specification, assetType, agent, components, actions })
+src/scope.ts        defineScope({ package, specification, assetType, components, actions })
 src/installed.ts    component(...): the scope type (phase install), a place's channel (phase configure)
 src/plans.ts        each action's title, description and plan (stages + steps)
 src/target.ts       create-scope / delete-scope
