@@ -2,6 +2,17 @@
 
 Rules for AI assistants and new contributors working in this package.
 
+## Read first
+
+- **The SDK's own guide.** `node_modules/@nullplatform/plugin/llms.txt` is the
+  reference for the version this package installed: the rules, the imports,
+  what a handler gets, how to test. Run `mise run install` if `node_modules`
+  is not there yet. If the file is missing, read `README.md` in that same
+  folder. Do not write SDK code from memory: check it there first.
+- **The CLI's own help.** `np package --help`, and `--help` on each command.
+  `np package publish --dry-run` shows what a publish would create.
+- **This file** says only what is particular to this package.
+
 ## What this is
 
 A nullplatform **package** with one `execute()` route, defined with
@@ -35,16 +46,10 @@ mise.toml           describe · test · typecheck · build · build:all · local
 - **Return the answer.** What `handle` returns is the response's data. Throw
   `new ActionError("CODE", message)` from `@nullplatform/plugin` to refuse;
   any other throw is reported as `EXECUTION_ERROR`.
-- **`--describe` is the SDK's.** `main` prints `plugin.manifest()`: the package
-  and the runs tooling offers. An `execute()` route publishes no component.
-- **Routes are tried in order.** `execute()` matches anything, so a route you
-  add (an `event(name, handler)`, say) goes before it.
 - **Steps tell what happened.** `context.trace.step(key, (step) => …)` with
   `step.explain({ what })` shows on the command's trace; silent without
   tracing, and the step still runs. Step keys are letters, digits, `-`, `_`,
   `.`.
-- **Logs are `context.log`**, on stderr. No `console.log` in a handler: stdout
-  is the answer.
 - **Never trust names from the caller for access.** Resolve what to touch from
   platform data (`context.api`: a service id → its attributes), not from a
   bucket or host the document names.
