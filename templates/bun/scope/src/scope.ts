@@ -23,7 +23,6 @@ export default defineScope({
   // What the scope deploys; `np asset push --type <this>` produces it.
   assetType: "docker-image",
   // Each place has its own channel (installed.ts), so each can have its own agent.
-  agent: { manageChannel: false },
   components: [scopeType, channel],
   actions: {
     [ScopeActions.CREATE_SCOPE]: { ...narration[ScopeActions.CREATE_SCOPE], handler: createScope },

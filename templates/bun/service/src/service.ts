@@ -20,7 +20,6 @@ export default defineService({
   package: { name: manifest.name, version: manifest.version, description: manifest.description },
   specification,
   // Each place has its own channel (installed.ts), so each can have its own agent.
-  agent: { manageChannel: false },
   components: [settingsForm, settings, channel],
   actions: {
     [ServiceActions.CREATE]: { ...serviceNarration.create, handler: dependency.create },
