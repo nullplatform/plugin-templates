@@ -7,8 +7,9 @@
  * get) with live data.
  *
  * The document's shape is yours. This one dispatches on `action`, the way the
- * S3 browser package does (`list-objects`, `head-object`, …). A document that
- * wraps it, `{ notification: { action, … } }`, hands over what it wraps.
+ * S3 browser package does (`list-objects`, `head-object`, …). Send it wrapped,
+ * `{ notification: { action, … } }`: the platform adds the package to
+ * `notification`, and the payload is what `notification` wraps.
  */
 
 import { ActionError, type Context, type Payload } from "@nullplatform/plugin";

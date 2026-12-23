@@ -55,7 +55,7 @@ sdks:
 templates:
   - id: scope-bun
     name: Scope (TypeScript/Bun)
-    description: A deployment target on defineScope — the scope, its scope type and each lifecycle action (create, deploy, switch traffic, roll back, logs) as a handler typed from its schema; tests are one run() call per action.
+    description: A deployment target on defineScope — the scope and each lifecycle action (create, deploy, switch traffic, roll back, logs) as a handler typed from its schema; install offers its scope type, configure gives a place its agent; tests are one run() call per action.
     path: bun/scope
     type: scope
     sdk: bun
@@ -67,8 +67,10 @@ templates:
       - "mise run test              # every action in-process, no platform"
       - "mise run local             # one action through src/local.ts, no platform"
       - "np package dev             # browser dev UI against a mock platform"
+      - "np package publish --nrn <nrn>                # once per version: push the worker image + register the definition"
+      - "np package install {{ .Slug }} --nrn <nrn>    # once per NRN: offers the scope type there and below"
+      - "np package configure {{ .Slug }} --nrn <nrn> --set channel.selector.package={{ .Slug }} --set channel.selector.local=$USER   # once per place: its agent"
       - "np package run             # a real agent on this machine spawns the worker"
-      - "np package publish         # push the worker image + register the package"
 
   - id: simple-bun
     name: Command handler (TypeScript/Bun)
@@ -83,12 +85,13 @@ templates:
       - "cd {{ .Slug }}"
       - "mise run test              # every command in-process, no platform"
       - "mise run local             # one command through src/local.ts, no platform"
+      - "np package publish --nrn <nrn>                # once per version: push the worker image + register the package"
+      - "np package install {{ .Slug }} --nrn <nrn>    # once per NRN: makes it available there and below"
       - "np package run             # a real agent on this machine spawns the worker"
-      - "np package publish         # push the worker image + register the package"
 
   - id: service-bun
     name: Service / dependency (TypeScript/Bun)
-    description: An application dependency on defineService — the service and its connect link, create/update/delete as handlers typed from their schemas; tests are one run() call per action.
+    description: An application dependency on defineService — the service and its connect link, create/update/delete as handlers typed from their schemas; configure gives a place its agent and its settings; tests are one run() call per action.
     path: bun/service
     type: service
     sdk: bun
@@ -100,8 +103,10 @@ templates:
       - "mise run test              # every action in-process, no platform"
       - "mise run local             # one action through src/local.ts, no platform"
       - "np package dev             # browser dev UI against a mock platform"
+      - "np package publish --nrn <nrn>                # once per version: push the worker image + register the definition"
+      - "np package install {{ .Slug }} --nrn <nrn>    # once per NRN: makes the service available there and below"
+      - "np package configure {{ .Slug }} --nrn <nrn> --set channel.selector.package={{ .Slug }} --set channel.selector.local=$USER --set settings.domain=<domain>   # once per place: its agent and its settings"
       - "np package run             # a real agent on this machine spawns the worker"
-      - "np package publish         # push the worker image + register the package"
 
   - id: collector-bun
     name: Catalog collector (TypeScript/Bun)

@@ -2,6 +2,17 @@
 
 Rules for AI assistants and new contributors working in this **collector**.
 
+## Read first
+
+- **The SDK's own guide.** `node_modules/@nullplatform/plugin/llms.txt` is the
+  reference for the version this package installed: the rules, the imports,
+  what a handler gets, how to test. Run `mise run install` if `node_modules`
+  is not there yet. If the file is missing, read `README.md` in that same
+  folder. Do not write SDK code from memory: check it there first.
+- **The CLI's own help.** `np package --help`, and `--help` on each command.
+  `np package publish --dry-run` shows what a publish would create.
+- **This file** says only what is particular to this package.
+
 ## What this is
 
 A collector defined with `defineCollector` from

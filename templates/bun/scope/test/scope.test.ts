@@ -21,9 +21,24 @@ describe("{{ .Name }}", () => {
     expect(scope.package).toMatchObject({ name: manifest.name, version: manifest.version, description: manifest.description });
   });
 
-  test("describe publishes the scope type", () => {
+  test("install offers the scope where the package is installed", () => {
     const scopeType = scope.manifest().components.find((component) => component.resource_type === "scope_type");
-    expect(scopeType?.resource).toMatchObject({ name: "{{ .Name }}", description: "Deploy applications to {{ .Name }}" });
+    expect(scopeType).toMatchObject({ name: "scope-type", phase: "install" });
+    expect(scopeType?.resource_data).toMatchObject({
+      name: "{{ .Name }}",
+      description: "Deploy applications to {{ .Name }}",
+      nrn: "${nrn}",
+      provider_id: { ref: `service_specification/${manifest.name}` },
+    });
+  });
+
+  test("each command creates its part, and a name is said once", () => {
+    const { components } = scope.manifest();
+    const namesOf = (phase: string) => components.filter((one) => (one.phase ?? "publish") === phase).map((one) => one.name);
+    expect(namesOf("publish")).toEqual(expect.arrayContaining(["worker-image", manifest.name, `${manifest.name}/${ScopeActions.CREATE_SCOPE}`]));
+    expect(namesOf("install")).toEqual(["scope-type"]);
+    expect(namesOf("configure")).toEqual(["channel"]);
+    expect(new Set(components.map((one) => one.name)).size).toBe(components.length);
   });
 
   test("create-scope prepares the target and reports the action", async () => {

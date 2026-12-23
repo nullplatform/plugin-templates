@@ -1,13 +1,16 @@
 /**
- * What this package publishes: the {{ .Name }} scope, its scope type, and the
- * handler of every action it answers. A well-known action (ScopeActions) is
- * answered with its lifecycle on the platform; log:read is a telemetry
- * action, answered raw. Nothing runs on import: src/index.ts runs it.
+ * What this package publishes: the {{ .Name }} scope, the handler of every
+ * action it answers, and what the platform creates around them
+ * (installed.ts): its scope type on install, a place's channel on configure.
+ * A well-known action (ScopeActions) is answered with its lifecycle on the
+ * platform; log:read is a telemetry action, answered raw. Nothing runs on
+ * import: src/index.ts runs it.
  */
 
 import { defineScope, ScopeActions } from "@nullplatform/plugin/scope";
 import manifest from "../package.json" with { type: "json" };
 import { deleteDeployment, finalizeBlueGreen, rollbackDeployment, startBlueGreen, startInitial, switchTraffic } from "./deployment";
+import { channel, scopeType } from "./installed";
 import { readLogs } from "./logs";
 import { narration } from "./plans";
 import { specification } from "./schema";
@@ -19,8 +22,8 @@ export default defineScope({
   specification,
   // What the scope deploys; `np asset push --type <this>` produces it.
   assetType: "docker-image",
-  // Published with the scope: what makes the type creatable in the console.
-  scopeType: { name: "{{ .Name }}", description: "Deploy applications to {{ .Name }}" },
+  // Each place has its own channel (installed.ts), so each can have its own agent.
+  components: [scopeType, channel],
   actions: {
     [ScopeActions.CREATE_SCOPE]: { ...narration[ScopeActions.CREATE_SCOPE], handler: createScope },
     [ScopeActions.DELETE_SCOPE]: { ...narration[ScopeActions.DELETE_SCOPE], handler: deleteScope },

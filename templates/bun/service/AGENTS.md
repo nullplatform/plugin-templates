@@ -2,11 +2,23 @@
 
 Rules for AI assistants and new contributors working in this package.
 
+## Read first
+
+- **The SDK's own guide.** `node_modules/@nullplatform/plugin/llms.txt` is the
+  reference for the version this package installed: the rules, the imports,
+  what a handler gets, how to test. Run `mise run install` if `node_modules`
+  is not there yet. If the file is missing, read `README.md` in that same
+  folder. Do not write SDK code from memory: check it there first.
+- **The CLI's own help.** `np package --help`, and `--help` on each command.
+  `np package publish --dry-run` shows what a publish would create.
+- **This file** says only what is particular to this package.
+
 ## What this is
 
 A nullplatform **package**: the dependency service `{{ .Slug }}` and its
 `connect` link, defined with `defineService` from
-`@nullplatform/plugin/service`, with one handler function per action. Nothing
+`@nullplatform/plugin/service`, with one handler function per action, and the
+components the platform creates around it (`src/installed.ts`). Nothing
 runs on import: `src/index.ts` is `await main(service)` — `--describe` prints
 the manifest, a document in `NP_ACTION_CONTEXT` is answered once, otherwise it
 serves the agent's gRPC protocol until SIGTERM. `src/local.ts` is the same
@@ -16,7 +28,9 @@ with in-memory ports. `Dockerfile` compiles `src/index.ts` to one binary.
 
 ```
 src/schema.ts       the service and link specifications (attributes, console form), handler input types
-src/service.ts      defineService({ package, specification, actions, links: { connect } })
+src/service.ts      defineService({ package, specification, components, actions, links: { connect } })
+src/installed.ts    component(...): the settings form (publish), a place's settings and channel (phase configure)
+src/place.ts        valuesOf(component, input, context): the settings of the place a service is in
 src/plans.ts        each action's title, description and plan
 src/dependency.ts   create / update / delete of the service
 src/connect.ts      create / update / delete of the link
@@ -30,15 +44,21 @@ mise.toml           describe · test · typecheck · build · local · dev · bu
 
 ## Rules
 
-- **Specifications are the API's bodies, as written.** `specification` is what
-  `POST /service_specification` takes and each link's `specification` what
-  `POST /link_specification` takes (`selectors`, `attributes`,
-  `use_default_actions`, `assignable_to`, …), in the API's own snake_case;
-  nothing converts them. The package (name, version, description) comes from
-  `package.json`, and names the service.
-- **Schema keys are snake_case.** The platform snake-cases every key it sends a
-  plugin, so `defineService` refuses a property it would rename
-  (`connectionUrl` arrives as `connection_url`: name it so).
+- **Each command creates its part.** `np package publish` creates what every
+  installation shares (the service, its link, the settings form); `install`
+  makes it available at an NRN; `configure` creates what is of one place, an
+  NRN and its dimensions (components with `phase: "configure"`: its settings
+  from `--set settings.<key>=<value>`, its channel from
+  `--set channel.selector.<tag>=<value>`). `${dimensions}` and `${values…}`
+  are only known on configure. A component's `name` is unique in the package.
+  Anything the platform does not create (a bucket, a namespace in a cluster)
+  is a task in `mise.toml` named by a hook:
+  `hooks: { afterInstall: [task("<name>")] }`, with `task` from
+  `@nullplatform/plugin`.
+- **A handler reads its place's settings, it is not told them.**
+  `valuesOf("settings", input, context)` finds the nearest place that covers
+  the service, by NRN and then by dimensions. A place that gave none answers
+  `{}`: keep a default in the handler.
 - **Actions live in the definition.** `actions: { create, update, delete }`
   binds the default actions; each entry is a handler, or
   `{ handler, title, description, plan }`. A custom action is an entry with its
@@ -49,17 +69,6 @@ mise.toml           describe · test · typecheck · build · local · dev · bu
 - **Every action has a plan.** `plans.ts` names the steps each action runs,
   under a titled stage; step keys (letters, digits, `-`, `_`, `.`) are the exact
   `context.trace.step` names. That is what the console's timeline shows.
-- **A handler is `(input, context)`.** `input` is what the platform sent:
-  `input.parameters` (a default action's: the attributes asked for, typed by
-  the schema), `input.service` with its `attributes` as stored, `input.link`
-  with its `attributes` on a link's action. `context` is the SDK's tools:
-  `log`, `trace`, `api`, `signal`, `credentials`.
-- **Results are attributes.** What `create` / `update` return is `Partial` of
-  the attributes: the platform copies it into the entity's. `delete` returns
-  `{}`. A custom action returns what its `results` schema declares.
-- **Fail with a name.** `throw new ActionError("CODE", message, { retryable: true })`
-  from `@nullplatform/plugin` when the platform may try again. Any other throw
-  is reported as a failure too.
 - **Steps tell what happened.** `context.trace.step(key, (step) => …)`: call
   `step.explain({ what, why })` with the facts, `step.link(...)` and
   `step.output(...)` when there is somewhere to go or data worth keeping;

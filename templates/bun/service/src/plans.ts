@@ -28,6 +28,7 @@ const narrated = (title: string, description: string, stage: { key: string; titl
 
 export const serviceNarration = {
   create: narrated("Create {{ .Name }}", "Provision the dependency and report where it listens.", { key: "provision", title: "Provision" }, [
+    { key: "read-settings", title: "Read the place's settings" },
     { key: "provision", title: "Provision the dependency" },
   ]),
   update: narrated("Update {{ .Name }}", "Apply the changed inputs.", { key: "update", title: "Update" }, [{ key: "resize", title: "Resize" }]),
