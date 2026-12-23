@@ -30,11 +30,11 @@ the body of every `context.trace.step(...)`.
 ## Develop
 
 ```bash
-mise run test                                       # every action in-process, no platform
-mise run typecheck
-mise run describe                                   # the manifest np package publish sends
-mise run local                                      # answer test/fixtures/create.json locally
-mise run local test/fixtures/connect-create.json    # …or any other document
+np package test                                       # every action in-process, no platform
+np package run typecheck
+np package run describe                                   # the manifest np package publish sends
+np package run local                                      # answer test/fixtures/create.json locally
+np package run local test/fixtures/connect-create.json    # …or any other document
 np package dev                                      # browser dev UI: pick a run, edit the document, run it
 ```
 

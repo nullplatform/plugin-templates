@@ -64,13 +64,13 @@ templates:
       - "mise install"
     next_steps:
       - "cd {{ .Slug }}"
-      - "mise run test              # every action in-process, no platform"
-      - "mise run local             # one action through src/local.ts, no platform"
-      - "np package dev             # browser dev UI against a mock platform"
-      - "np package publish --nrn <nrn>                # once per version: push the worker image + register the definition"
-      - "np package install {{ .Slug }} --nrn <nrn>    # once per NRN: offers the scope type there and below"
+      - "np package test                              # every action in-process, no platform"
+      - "np package run local                         # one action through src/local.ts, no platform"
+      - "np package dev                               # browser dev UI against a mock platform"
+      - "np package publish --nrn <nrn>               # once per version: push the worker image + register the definition"
+      - "np package install {{ .Slug }} --nrn <nrn>   # once per NRN: offers the scope type there and below"
       - "np package configure {{ .Slug }} --nrn <nrn> --set channel.selector.package={{ .Slug }} --set channel.selector.local=$USER   # once per place: its agent"
-      - "np package run             # a real agent on this machine spawns the worker"
+      - "np package run                               # a real agent on this machine spawns the worker"
 
   - id: simple-bun
     name: Command handler (TypeScript/Bun)
@@ -83,11 +83,11 @@ templates:
       - "mise install"
     next_steps:
       - "cd {{ .Slug }}"
-      - "mise run test              # every command in-process, no platform"
-      - "mise run local             # one command through src/local.ts, no platform"
-      - "np package publish --nrn <nrn>                # once per version: push the worker image + register the package"
-      - "np package install {{ .Slug }} --nrn <nrn>    # once per NRN: makes it available there and below"
-      - "np package run             # a real agent on this machine spawns the worker"
+      - "np package test                              # every command in-process, no platform"
+      - "np package run local                         # one command through src/local.ts, no platform"
+      - "np package publish --nrn <nrn>               # once per version: push the worker image + register the package"
+      - "np package install {{ .Slug }} --nrn <nrn>   # once per NRN: makes it available there and below"
+      - "np package run                               # a real agent on this machine spawns the worker"
 
   - id: service-bun
     name: Service / dependency (TypeScript/Bun)
@@ -100,13 +100,13 @@ templates:
       - "mise install"
     next_steps:
       - "cd {{ .Slug }}"
-      - "mise run test              # every action in-process, no platform"
-      - "mise run local             # one action through src/local.ts, no platform"
-      - "np package dev             # browser dev UI against a mock platform"
-      - "np package publish --nrn <nrn>                # once per version: push the worker image + register the definition"
-      - "np package install {{ .Slug }} --nrn <nrn>    # once per NRN: makes the service available there and below"
+      - "np package test                              # every action in-process, no platform"
+      - "np package run local                         # one action through src/local.ts, no platform"
+      - "np package dev                               # browser dev UI against a mock platform"
+      - "np package publish --nrn <nrn>               # once per version: push the worker image + register the definition"
+      - "np package install {{ .Slug }} --nrn <nrn>   # once per NRN: makes the service available there and below"
       - "np package configure {{ .Slug }} --nrn <nrn> --set channel.selector.package={{ .Slug }} --set channel.selector.local=$USER --set settings.domain=<domain>   # once per place: its agent and its settings"
-      - "np package run             # a real agent on this machine spawns the worker"
+      - "np package run                               # a real agent on this machine spawns the worker"
 
   - id: collector-bun
     name: Catalog collector (TypeScript/Bun)
@@ -119,8 +119,8 @@ templates:
       - "mise install"
     next_steps:
       - "cd {{ .Slug }}"
-      - "mise run test              # snapshots, the watch and the mapping, no network"
-      - "mise run local             # one snapshot against an in-memory ingest (sends nothing)"
-      - "mise run dev               # served against the in-memory ingest, with hot reload"
-      - "mise run once              # one real snapshot (needs NP_API_KEY)"
-      - "mise run publish:image     # build + push the collector image"
+      - "np package test                # snapshots, the watch and the mapping, no network"
+      - "np package run local           # one snapshot against an in-memory ingest (sends nothing)"
+      - "np package dev                 # served against the in-memory ingest, with hot reload"
+      - "np package run once            # one real snapshot (needs NP_API_KEY)"
+      - "np package run publish:image   # build + push the collector image"

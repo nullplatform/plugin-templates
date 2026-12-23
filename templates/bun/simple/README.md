@@ -23,11 +23,11 @@ response**, so a `list` or `get` answers with real data, no catalog involved.
 ## Develop
 
 ```bash
-mise run test                              # every command in-process, no platform
-mise run typecheck
-mise run describe                          # the manifest np package publish reads
-mise run local                             # answer test/fixtures/hello.json locally
-mise run local path/to/your-document.json  # …or any other document
+np package test                              # every command in-process, no platform
+np package run typecheck
+np package run describe                          # the manifest np package publish reads
+np package run local                             # answer test/fixtures/hello.json locally
+np package run local path/to/your-document.json  # …or any other document
 ```
 
 ## Call it
