@@ -67,19 +67,19 @@ so a non-nullable property that disappears keeps its last value.
 ## Develop
 
 ```bash
-mise run test       # snapshots, the watch and the mapping, no network
-mise run typecheck
-mise run describe   # the manifest: the package, its source, mappings and schedule
-mise run local      # one snapshot against an in-memory ingest: prints, sends nothing
-mise run dev        # served against the in-memory ingest, with hot reload, until Ctrl-C
+np package test       # snapshots, the watch and the mapping, no network
+np package run typecheck
+np package run describe   # the manifest: the package, its source, mappings and schedule
+np package run local      # one snapshot against an in-memory ingest: prints, sends nothing
+np package dev        # served against the in-memory ingest, with hot reload, until Ctrl-C
 ```
 
 ## Run
 
 ```bash
 export NP_API_KEY=...
-mise run once       # one real snapshot; prints {"success":true,"data":{"status":"completed",…}}
-mise run run        # the image, long-running: a snapshot every interval + the watch
+np package run once       # one real snapshot; prints {"success":true,"data":{"status":"completed",…}}
+np package run        # the image, long-running: a snapshot every interval + the watch
 ```
 
 | Variable | Meaning |

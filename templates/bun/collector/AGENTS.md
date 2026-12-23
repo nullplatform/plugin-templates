@@ -6,7 +6,7 @@ Rules for AI assistants and new contributors working in this **collector**.
 
 - **The SDK's own guide.** `node_modules/@nullplatform/plugin/llms.txt` is the
   reference for the version this package installed: the rules, the imports,
-  what a handler gets, how to test. Run `mise run install` if `node_modules`
+  what a handler gets, how to test. Run `np package run install` if `node_modules`
   is not there yet. If the file is missing, read `README.md` in that same
   folder. Do not write SDK code from memory: check it there first.
 - **The CLI's own help.** `np package --help`, and `--help` on each command.
@@ -57,7 +57,7 @@ mise.toml               describe · test · typecheck · build · local · dev �
 5. Add tests: a snapshot through `run(collector, {}, { ports: { ingest } })`
    against an `InMemoryIngest`, the watch through `serve`, the mapping
    evaluated on a sample payload.
-6. `mise run test`, then `mise run local` (in memory) or `mise run once` (real).
+6. `np package test`, then `np package run local` (in memory) or `np package run once` (real).
 
 ## Rules that matter
 
@@ -83,8 +83,8 @@ mise.toml               describe · test · typecheck · build · local · dev �
 ## Verify
 
 ```bash
-mise run test
-mise run typecheck
-mise run describe
-mise run local
+np package test
+np package run typecheck
+np package run describe
+np package run local
 ```

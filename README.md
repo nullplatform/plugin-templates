@@ -8,7 +8,7 @@
     <br>
 </h2>
 
-Template registry for `np package init`. Each template is a complete package scaffold — SDK code on [`@nullplatform/plugin`](https://www.npmjs.com/package/@nullplatform/plugin), its tests and fixtures, a self-contained multi-stage `Dockerfile`, `mise` tasks (test/local/dev/build/run/publish), a release workflow, and docs (`README.md` + `AGENTS.md` for humans and AI coding tools) — rendered with Go `text/template`.
+Template registry for `np package init`. Each template is a complete package scaffold — SDK code on [`@nullplatform/plugin`](https://www.npmjs.com/package/@nullplatform/plugin), its tests and fixtures, a self-contained multi-stage `Dockerfile`, `mise` tasks (test/local/dev/build/run/publish), a release workflow, and docs (`README.md` for people; `AGENTS.md`, loaded by `CLAUDE.md`, for AI coding tools) — rendered with Go `text/template`.
 
 ```bash
 np package init --name my-scope --template scope-bun
